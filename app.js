@@ -1,10 +1,12 @@
 const STORAGE_KEY = "todo-app.todos";
+const THEME_KEY = "todo-app.theme";
 
 const form = document.getElementById("todo-form");
 const input = document.getElementById("todo-input");
 const list = document.getElementById("todo-list");
 const count = document.getElementById("todo-count");
 const clearBtn = document.getElementById("clear-completed");
+const themeToggle = document.getElementById("theme-toggle");
 
 let todos = loadTodos();
 
@@ -84,6 +86,32 @@ function clearCompleted() {
   render();
 }
 
+function loadTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY) || "light";
+  } catch {
+    return "light";
+  }
+}
+
+function saveTheme(theme) {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {}
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme") || "light";
+  const next = current === "dark" ? "light" : "dark";
+  applyTheme(next);
+  saveTheme(next);
+}
+
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   addTodo(input.value);
@@ -92,5 +120,7 @@ form.addEventListener("submit", (e) => {
 });
 
 clearBtn.addEventListener("click", clearCompleted);
+themeToggle.addEventListener("click", toggleTheme);
 
+applyTheme(loadTheme());
 render();
